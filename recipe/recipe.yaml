@@ -1,30 +1,34 @@
-{% set version = "3.1.1" %}
+schema_version: 1
+
+context:
+  version: "3.1.1"
 
 package:
   name: pyxel-sim
-  version: {{ version }}
+  version: ${{ version }}
 
 source:
-  url: https://pypi.org/packages/source/p/pyxel-sim/pyxel_sim-{{ version }}.tar.gz
+  url: https://pypi.org/packages/source/p/pyxel-sim/pyxel_sim-${{ version }}.tar.gz
   sha256: 7068c1188d1fee985f7f38bf9949766943500a10fec241ae8403db399e6ebd9e
 
 build:
-  entry_points:
-    - pyxel = pyxel.run:main
-    - pyxel-sim = pyxel.run:main
-  noarch: python
-  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
   number: 0
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  python:
+    entry_points:
+      - pyxel = pyxel.run:main
+      - pyxel-sim = pyxel.run:main
 
 requirements:
   host:
-    - python >=3.11
+    - python ${{ python_min }}.*
     - setuptools >=77
     - versioneer ==0.29
     - wheel
     - pip
   run:
-    - python >=3.11
+    - python >=${{ python_min }}
     - numpy >=2
     - scipy >=1.14
     - pandas >=2.3
@@ -33,7 +37,7 @@ requirements:
     - astroquery
     - specutils >=1.2
     - synphot
-#    - pyckles
+    # - pyckles
     - scikit-image >=0.24.0
     - numba >=0.56.4
     - hvplot >=0.9
@@ -53,31 +57,37 @@ requirements:
     - diskcache
     - rich
     - annotated-types
-    - asdf # Added manually
-    - pygmo >=2.16.1 # Added manually
-    - poppy # Added manually
-    - panel # Added manually
+    - asdf  # Added manually
+    - pygmo >=2.16.1  # Added manually
+    - poppy  # Added manually
+    - panel  # Added manually
     - dask  # Added manually
-    - pooch # Added manually
+    - pooch  # Added manually
 
-test:
-  imports:
-    - pyxel
-    - pyxel.calibration
-  commands:
-#    - pip check
-    - pyxel --help
-    - pyxel-sim --help
-  requires:
-    - pip
+tests:
+  - python:
+      imports:
+        - pyxel
+        - pyxel.calibration
+      pip_check: false
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - requirements:
+      run:
+        - pip
+    script:
+      - pyxel --help
+      - pyxel-sim --help
 
 about:
-  home: https://esa.gitlab.io/pyxel/
   summary: Pyxel detector simulation framework.
-  dev_url: https://gitlab.com/esa/pyxel
   license: MIT
   license_file: LICENSE.txt
+  homepage: https://esa.gitlab.io/pyxel/
+  repository: https://gitlab.com/esa/pyxel
 
 extra:
   recipe-maintainers:
     - flemmel
+
